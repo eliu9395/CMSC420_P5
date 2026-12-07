@@ -45,22 +45,117 @@ class Trie():
         else:
             print("No Tree!")
 
+    @staticmethod
+    def _sort(node):
+        node.branches.sort(key=lambda b: b['label'])
+
+    @staticmethod
+    def _leaf(value):
+        return {'label': '$', 'child': Node(value, [])}
+
     def insert(self,word,value):
-        # This next line is just to make it run.
-        dummy = True
+        if self.root is None:
+            self.root = Node(None, [])
+
+        node = self.root
+        w = word
+        while True:
+            if w == '':
+                for b in node.branches:
+                    if b['label'] == '$':
+                        b['child'].value = value
+                        return
+                node.branches.append(self._leaf(value))
+                self._sort(node)
+                return
+
+            match = None
+            for b in node.branches:
+                if b['label'] != '$' and b['label'][0] == w[0]:
+                    match = b
+                    break
+            if match is None:
+                new_child = Node(None, [self._leaf(value)])
+                node.branches.append({'label': w, 'child': new_child})
+                self._sort(node)
+                return
+
+            label = match['label']
+            k = 0
+            while k < len(label) and k < len(w) and label[k] == w[k]:
+                k += 1
+
+            if k == len(label):
+                node = match['child']
+                w = w[k:]
+                continue
+
+            old_child = match['child']
+            mid = Node(None, [{'label': label[k:], 'child': old_child}])
+            rest = w[k:]
+            if rest == '':
+                mid.branches.append(self._leaf(value))
+            else:
+                mid.branches.append({'label': rest,
+                                     'child': Node(None, [self._leaf(value)])})
+            self._sort(mid)
+            match['label'] = label[:k]
+            match['child'] = mid
+            return
 
     def delete(self,word):
-        # This next line is just to make it run.
-        dummy = True
+        if self.root is None:
+            return
+
+        def rec(node,w):
+            if w == '':
+                node.branches = [b for b in node.branches if b['label'] != '$']
+                return
+            for b in node.branches:
+                lab = b['label']
+                if lab != '$' and w.startswith(lab):
+                    rec(b['child'], w[len(lab):])
+                    c = b['child']
+                    if not c.branches:
+                        node.branches.remove(b)
+                    elif len(c.branches) == 1 and c.branches[0]['label'] != '$':
+                        b['label'] = lab + c.branches[0]['label']
+                        b['child'] = c.branches[0]['child']
+                    return
+
+        rec(self.root, word)
+        if not self.root.branches:
+            self.root = None
 
 
     # Return the value associated to the string.
 
+    def _find_leaf(self,word):
+        node = self.root
+        w = word
+        while node is not None:
+            if w == '':
+                for b in node.branches:
+                    if b['label'] == '$':
+                        return b['child']
+                return None
+            n = None
+            for b in node.branches:
+                if b['label'] != '$' and w.startswith(b['label']):
+                    n = b
+                    break
+            if n is None:
+                return None
+            w = w[len(n['label']):]
+            node = n['child']
+        return None
+
     def search(self,word):
-        return(None)
+        leaf = self._find_leaf(word)
+        return leaf.value if leaf else None
 
     # Return something else about the string.
 
     def data(self,word):
-        # You'll need to return the right thing, whatever that is.
-        return(None)
+        #check later
+        return word[-1] if word else None
