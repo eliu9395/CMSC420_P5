@@ -157,5 +157,23 @@ class Trie():
     # Return something else about the string.
 
     def data(self,word):
-        #check later
-        return word[-1] if word else None
+        node = self.root
+        w = word
+        out = []
+        while node is not None:
+            if w == '':
+                for b in node.branches:
+                    if b['label'] == '$':
+                        return ''.join(out)
+                return None
+            n = None
+            for b in node.branches:
+                if b['label'] != '$' and w.startswith(b['label']):
+                    n = b
+                    break
+            if n is None:
+                return None
+            out.append(n['label'][-1])
+            w = w[len(n['label']):]
+            node = n['child']
+        return None
