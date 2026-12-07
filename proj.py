@@ -6,6 +6,7 @@ import os
 # Trie Variant 1
 # AI Usage:
 # Write details about how you used AI for this project.
+#ai was used to get a starting point, and fix bugs to get the correct output.
 
 # The class for a particular node in the tree.
 # DO NOT MODIFY!
